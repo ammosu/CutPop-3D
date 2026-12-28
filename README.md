@@ -4,6 +4,8 @@
 
 ## English
 
+[Watch the jelly demo with sound](https://github.com/ammosu/CutPop-3D/releases/download/v3.0.0/CutPop-3D-Jelly.mp4). Under **Material**, choose Jelly, Pudding, Crystal jelly or Solid. The soft presets use animated mesh deformation and damped springs. Changing presets resets the material controls. Under **Cuts**, uncheck **Show cutting board** to place the pieces directly on the worktop. **Audio → Match material** selects a sound automatically. The nine slice and bubble samples were generated with OpenAI Sound, edited and embedded in the offline app.
+
 Create vertical 3D guessing videos from your own pictures. CutPop renders a knife slicing a block into progressively smaller colored tiles. Your pictures stay in your browser. No sign-in, server processing or watermark.
 
 1. Open the [web app](https://ammosu.github.io/CutPop-3D/) or download the standalone HTML above. Click **English** in the top right. Your language is remembered locally. Custom text stays unchanged.
@@ -25,8 +27,9 @@ Tested in desktop Chrome and Edge on Windows. Requires WebGL 2 and WebCodecs wit
 2. 點選範例，或拖入 1 至 8 張 JPG、PNG、WebP、AVIF、GIF 或 BMP（取靜態畫面）。可用 Ctrl+V 貼上圖片。若 Ubuntu 只傳遞檔案路徑，請按「改用選檔」。預設保留原圖比例，超過 4:1 或窄於 1:3 時補白。可改選 1:1、4:3、16:9、2:1、3:1、3:4、9:16 並調整裁切位置，影片維持 9:16，透明區域以白色填充。原圖在記憶體中縮至長邊不超過 2160 像素。
 3. 在「圖文」輸入問題與答案。留空可隱藏。多張圖時，從選單逐張設定答案、圖片比例和裁切，其餘設定共用。改選範例、載入新圖片、按重設或重新整理頁面會清除舊批次，沒有自動存檔。
 4. 「切割」可改砧板配色、格數、計數器、動畫速度及答案停留時間。「鏡頭」可調整角度、方塊厚度和切開幅度。開啟第一刀特寫可近看切縫，畫面會在第二刀時拉回。切割時可關閉緩慢環繞，結尾仍會轉到俯視。
-5. 「音效」可選木砧板、木琴或關閉切割音，揭曉提示音另有開關。音量設為 0 可移除整條音軌。播放器的靜音鍵只影響預覽。
-6. 選擇解析度並按匯出。單張下載 H.264 MP4，多張依選取順序編號後打包 ZIP。匯出從頭開始，進度視窗可以取消。請保持分頁開啟直到完成。
+5. 「材質」可選果凍、布丁、水晶果凍或一般方塊，切換時會重設材質參數。軟材質以網格變形及阻尼彈簧模擬回彈。「切割」取消勾選「顯示砧板」可讓方塊直接放在檯面上。預覽和輸出同步套用。
+6. 「音效」預設跟隨材質，也能指定切割聲或關閉。九段切割與氣泡取樣由 OpenAI Sound 生成，剪輯後內嵌於網頁。[果凍有聲示範](https://github.com/ammosu/CutPop-3D/releases/download/v3.0.0/CutPop-3D-Jelly.mp4)。揭曉提示音另有開關，音量設為 0 可移除整條音軌。播放器的靜音鍵只影響預覽。
+7. 選擇解析度並按匯出。單張下載 H.264 MP4，多張依選取順序編號後打包 ZIP。匯出從頭開始，進度視窗可以取消。請保持分頁開啟直到完成。
 
 ## 看清楚落刀動作
 
@@ -48,7 +51,8 @@ Tested in desktop Chrome and Edge on Windows. Requires WebGL 2 and WebCodecs wit
 | 俯視 / 左右 | 36° / 12° | 45° / 20° |
 | 厚度 / 切開幅度 | 52% / 100% | 63% / 134% |
 | 影像 | 1080p 60 fps | 1080p 60 fps 動態模糊 |
-| 音效 | 木砧板 | 木砧板 |
+| 材質 | 果凍 | 一般方塊 |
+| 音效 | 跟隨材質 | 木砧板 |
 
 ## 相容性和限制
 
@@ -82,6 +86,8 @@ npm run matrix -- 10 decode-run
 | world.js / materials.js | Three.js 相機、實例幾何、燈光、陰影、木紋和刀刃 |
 | scene.js | 範例、積分圖區塊均色、曝光合成、文字與計數器 |
 | encode.js | 合成 48 kHz 單聲道聲音，依影格時間戳編碼 |
+| jelly.js | 軟材質、網格變形與回彈動畫 |
+| foley.js、sounds/ | 對齊刀刃動作、混音，取樣格式為 24 kHz 單聲道 PCM S16LE |
 | build.cjs | 將程式和授權聲明打包成獨立 HTML |
 | verify.mjs / test.cjs | 幾何與時間檢查、瀏覽器端的操作及匯出測試 |
 | soak.cjs / matrix.cjs | 播放和解碼長測 |

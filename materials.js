@@ -228,7 +228,9 @@ export function board(root) {
     [0x955a43, 0x23242b],
     [0xfffedf, 0xb6c1c4],
   ];
-  return (i, sx, sz) => {
+  return (i, sx, sz, showBoard = true) => {
+    scene.visible = showBoard;
+    table.position.y = showBoard ? -0.36 : 0;
     scene.scale.set(0.24 + 0.76 * sx, 1, 0.24 + 0.76 * sz);
     contact.scale.set(sx, sz, 1);
     wood.color.setHex(tones[i][0]);

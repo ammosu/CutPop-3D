@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const js = require("esbuild").buildSync({
   entryPoints: ["main.js"],
   bundle: true,
+  loader: { ".pcm": "binary" },
   write: false,
   minify: true,
 }).outputFiles[0].text;

@@ -1,3 +1,4 @@
+import { wetCut } from "./foley.js";
 import { t as tr } from "./language.js";
 import { Muxer, ArrayBufferTarget } from "mp4-muxer";
 import { softwareAAC } from "./software-aac.js";
@@ -23,7 +24,17 @@ export function track(o) {
     }
   }
   o.plan.cuts.forEach(({ end, contact, m }, i) => {
-    if (o.sound === 0) {
+    if (o.sound >= 3) {
+      const kind =
+        o.sound === 3
+          ? o.gel?.kind
+          : ["jelly", "pudding", "crystal"][o.sound - 4];
+      if (kind) {
+        wetCut(pcm, o, i, o.plan.cuts[i], kind);
+        tone(end, 150 + (i % 5) * 5, 0.027, 0.34, 0.51);
+      }
+    }
+    if (o.sound === 0 || (o.sound === 3 && !o.gel)) {
       // Short friction impulse as the edge first breaks the surface.
       const duration = end - contact;
       let band = 0,

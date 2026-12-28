@@ -1,3 +1,4 @@
+import { options, loadPreset, keys } from "./jelly.js";
 import { t as tr, initLanguage } from "./language.js";
 import { bindImports, decodeImage } from "./imports.js";
 import { Zip, ZipPassThrough } from "fflate";
@@ -6,6 +7,7 @@ import { track, encode } from "./encode.js";
 const $ = (s) => document.getElementById(s),
   all = (s) => Array.from(document.querySelectorAll(s));
 const paths = {
+  gel: "M12 2 2 7v10l10 5 10-5V7L12 2M2 7l10 5 10-5M12 12v10",
   camera: "M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0",
   pic: "M3 3h18v18H3z M3 17l6-6 5 5 3-3 4 4 M15 8h1",
   cut: "M4 4l16 16M4 20L20 4M7 4a3 3 0 1 1-6 0 3 3 0 1 1 6 0M7 20a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
@@ -272,6 +274,9 @@ function updateRatioLabel(aspect, ratio) {
       : tr("裁切成 ") + aspect;
 }
 function update(e) {
+  if (e?.target === $("material")) loadPreset($("material").value);
+  if (e?.target === $("material") || keys.includes(e?.target?.id))
+    poster = true;
   pause();
   if (e?.target === $("position") || e?.target === $("aspect")) crop();
   const val = (id) => +$(id).value;
@@ -315,7 +320,9 @@ function update(e) {
     fps: $("quality").value === "30" ? 30 : 60,
     samples: $("quality").value === "film" ? 5 : 1,
     theme: $("theme").selectedIndex,
+    showBoard: $("showBoard").checked,
     counter: $("counter").selectedIndex,
+    gel: options(),
     sound: $("sound").selectedIndex,
     chime: $("chime").checked,
     volume: val("volume") / 100,
@@ -326,7 +333,11 @@ function update(e) {
     let id = el.parentNode.htmlFor;
     el.value =
       val(id) +
-      (id === "orbit" || id === "tilt" ? "°" : id === "hold" ? tr(" 秒") : "%");
+      (id === "orbit" || id === "tilt"
+        ? "°"
+        : id === "hold" || id === "decay"
+          ? tr(" 秒")
+          : "%");
   });
   draw();
 }
@@ -398,6 +409,7 @@ names.forEach((name, i) => {
 });
 $("reset").onclick = () => {
   $("settings").reset();
+  loadPreset("jelly");
   originalQuestion = true;
   translateSamples();
   $("rate").value = "1";
@@ -554,6 +566,8 @@ let originalQuestion = true;
 $("question").addEventListener("input", () => {
   originalQuestion = false;
 });
+loadPreset("jelly");
+$("audition").onclick = () => $("listen").click();
 function translateSamples() {
   if (originalQuestion)
     o.question = $("question").value = tr("猜猜是哪個迷因？");
@@ -571,6 +585,8 @@ initLanguage(() => {
   updateRatioLabel($("aspect").value, o.sx / o.sz);
   document.querySelector("label[for=hold] output").value =
     $("hold").value + tr(" 秒");
+  document.querySelector("label[for=decay] output").value =
+    $("decay").value + tr(" 秒");
   draw();
 });
 translateSamples();

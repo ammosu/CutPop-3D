@@ -1,3 +1,4 @@
+import { deform, gelGeometry, jellyMaterial } from "./jelly.js";
 import { t as tr } from "./language.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -46,18 +47,16 @@ function create() {
     metalness: 0.008,
     vertexColors: true,
   });
+  const gel = jellyMaterial();
+  let soft = false;
   const batches = new Map();
   function bucket(w, d, height) {
     const id = w * 1024 + d;
     if (batches.has(id)) return batches.get(id);
     const r = Math.min(0.049, w * 0.122, d * 0.122);
-    const geo = new RoundedBoxGeometry(
-      w,
-      height,
-      d,
-      Math.min(w, d) <= 0.25 ? 1 : 3,
-      r,
-    );
+    const geo = soft
+      ? gelGeometry(w, height, d)
+      : new RoundedBoxGeometry(w, height, d, Math.min(w, d) <= 0.25 ? 1 : 3, r);
     // Local contact occlusion graduates from the top bevel down to the board.
     const positions = geo.getAttribute("position");
     const colors = [];
@@ -66,7 +65,12 @@ function create() {
       colors.push(f, f, f);
     }
     geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-    const b = new T.InstancedMesh(geo, material, Math.round(16 / (w * d)));
+    const b = new T.InstancedMesh(
+      geo,
+      soft ? gel.m : material,
+      Math.round(16 / (w * d)),
+    );
+    if (soft) b.customDepthMaterial = gel.depth;
     b.frustumCulled = false;
     b.castShadow = b.receiveShadow = true;
     b.count = 0;
@@ -98,7 +102,10 @@ function create() {
     if (gl.isContextLost()) throw Error(tr("WebGL 2 連線已中斷，請稍後重試。"));
     const p = state(o, t),
       { height, X, Z, finish } = p;
-    if (height !== oldHeight) {
+    deform(p, o, t);
+    gel.set(o, t);
+    if (height !== oldHeight || soft !== !!o.gel) {
+      soft = !!o.gel;
       for (let b of batches.values()) {
         scene.remove(b);
         b.geometry.dispose();
@@ -110,7 +117,7 @@ function create() {
     if (renderer.domElement.width !== ctx.canvas.width)
       renderer.setSize(ctx.canvas.width, ctx.canvas.height, false);
     const { sx = 1, sz = 1 } = o;
-    surface(o.theme, sx, sz);
+    surface(o.theme, sx, sz, o.showBoard);
     knife.scale.set(1, 1, Math.min(sx, sz));
     photo.scale.set(sx, sz, 1);
     knife.visible = p.visible;
@@ -149,12 +156,27 @@ function create() {
     camera.lookAt(0, height * 0.45, 0);
     if (oldImage !== o.im) colorsByRegion.clear();
     for (let b of batches.values()) b.count = 0;
+    white.setHex(
+      { jelly: 0xff739b, crystal: 0x89ecff, pudding: 0xffd070 }[o.gel?.kind] ??
+        0xfff1cc,
+    );
     eachTile(p, (x, z) => {
       const w = x.hi - x.lo,
         d = z.hi - z.lo;
       const b = bucket(w, d, height),
         index = b.count++;
       let h = height * (1 - x.press - z.press);
+      if (soft) {
+        const strength = 1 - finish;
+        const press =
+          Math.max(-0.19, Math.min(0.26, x.squeeze + z.squeeze)) * strength;
+        const dx = x.shear * strength * Math.min(1, (w * sx) / height);
+        const dz = z.shear * strength * Math.min(1, (d * sz) / height);
+        b.geometry
+          .getAttribute("gelForce")
+          .setXYZW(index, dx, dz, press, height);
+        h *= 1 - press * 0.35;
+      }
       obj.scale.set((sx * x.size) / w, h / height, (sz * z.size) / d);
       obj.rotation.set(z.rock, 0, -x.rock);
       obj.position.set(
@@ -180,6 +202,7 @@ function create() {
     for (let b of batches.values()) {
       b.visible = b.count > 0;
       if (b.visible) {
+        if (soft) b.geometry.getAttribute("gelForce").needsUpdate = true;
         b.instanceMatrix.needsUpdate = true;
         b.instanceColor.needsUpdate = true;
       }

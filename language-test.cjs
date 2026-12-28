@@ -45,7 +45,7 @@ const path = require("node:path");
     await p.click("#close");
     for (let width of [320, 375, 768, 820, 1366]) {
       await p.setViewportSize({ width, height: 840 });
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 5; i++) {
         await p.locator("nav button").nth(i).click();
         assert(
           await p.evaluate(

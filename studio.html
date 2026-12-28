@@ -456,6 +456,31 @@
         flex-wrap: wrap;
       }
     }
+    nav button {
+      font-size: 14px;
+      gap: 4px;
+      padding-inline: 1px;
+    }
+    @media (max-width: 1150px) {
+      nav button svg {
+        display: none;
+      }
+    }
+    @media (max-width: 390px) {
+      html[lang="en"] nav button {
+        font-size: 12px;
+      }
+    }
+    #gelSettings label {
+      margin-top: 10px;
+    }
+    #gelSettings input[type="range"] {
+      height: 17px;
+    }
+    #material {
+      font-weight: 700;
+      color: var(--purple);
+    }
   </style>
   <header>
     <div class="brand">
@@ -507,6 +532,7 @@
         ><button data-icon="cut">切割</button
         ><button data-icon="camera">鏡頭</button
         ><button data-icon="sound">音效</button>
+        <button data-icon="gel">材質</button>
       </nav>
       <form id="settings">
         <div class="pane">
@@ -568,6 +594,9 @@
             <option>胡桃木 · 霧黑</option>
             <option>白橡木 · 灰藍</option>
           </select>
+          <label
+            ><input type="checkbox" id="showBoard" checked /> 顯示砧板</label
+          >
           <label for="grid">最終格數</label
           ><select id="grid">
             <option value="16">16 × 16　·　30 刀</option>
@@ -624,6 +653,10 @@
             <option>木砧板</option>
             <option>彈跳木琴</option>
             <option>無聲</option>
+            <option selected>跟隨材質</option>
+            <option>果凍切割</option>
+            <option>布丁切割</option>
+            <option>水晶氣泡</option>
           </select>
           <label class="between" for="volume">輸出音量<output></output></label
           ><input id="volume" type="range" min="0" max="100" value="65" />
@@ -637,6 +670,51 @@
               >播放器的靜音鍵只控制預覽。要匯出無聲影片，請將音量調至 0。</small
             >
           </p>
+        </div>
+        <div class="pane" hidden>
+          <label for="material">方塊材質</label
+          ><select id="material">
+            <option value="jelly">果凍</option>
+            <option value="pudding">布丁</option>
+            <option value="crystal">水晶果凍</option>
+            <option value="solid">一般方塊</option>
+          </select>
+          <div id="gelSettings">
+            <label class="between" for="clarity">透明度<output></output></label
+            ><input type="range" id="clarity" min="0" max="100" /><label
+              class="between"
+              for="bounce"
+              >彈性<output></output></label
+            ><input type="range" id="bounce" min="0" max="100" /><label
+              class="between"
+              for="softness"
+              >柔軟度<output></output></label
+            ><input type="range" id="softness" min="0" max="100" /><label
+              class="between"
+              for="wobble"
+              >晃動幅度<output></output></label
+            ><input type="range" id="wobble" min="0" max="100" /><label
+              class="between"
+              for="decay"
+              >晃動時間<output></output></label
+            ><input
+              type="range"
+              id="decay"
+              min=".25"
+              max="1.5"
+              step=".05"
+            /><label class="between" for="gloss"
+              >表面光澤<output></output></label
+            ><input type="range" id="gloss" min="0" max="100" /><label
+              ><input type="checkbox" id="bubbles" /> 內部氣泡</label
+            >
+          </div>
+          <p>
+            <small>切換材質會套用預設值。可在「音效」單獨選擇切割聲。</small>
+          </p>
+          <button id="audition" type="button" data-icon="sound">
+            試聽切割聲
+          </button>
         </div>
         <footer class="row">
           <select id="size" aria-label="影片解析度">
