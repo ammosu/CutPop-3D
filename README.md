@@ -1,6 +1,6 @@
 # CutPop 3D 切圖猜謎工作室
 
-**[線上使用 · Open CutPop](https://ammosu.github.io/CutPop-3D/)** · [離線版 · Download HTML](https://github.com/ammosu/CutPop-3D/releases/latest/download/CutPop-3D.html) · [第一刀特寫 · Close-up demo](https://github.com/ammosu/CutPop-3D/releases/latest/download/CutPop-3D-Closeup.mp4) · [完整示範 · Standard demo](https://github.com/ammosu/CutPop-3D/releases/latest/download/CutPop-3D-Demo.mp4)
+**[線上使用 · Open CutPop](https://ammosu.github.io/CutPop-3D/)** · [離線版 · Download HTML](https://github.com/ammosu/CutPop-3D/releases/latest/download/CutPop-3D.html) · [第一刀特寫 · Close-up demo](https://github.com/ammosu/CutPop-3D/releases/download/v2.0.0/CutPop-3D-Closeup.mp4) · [完整示範 · Standard demo](https://github.com/ammosu/CutPop-3D/releases/download/v2.0.0/CutPop-3D-Demo.mp4)
 
 ## English
 
@@ -11,7 +11,7 @@ Create vertical 3D guessing videos from your own pictures. CutPop renders a knif
 3. Use **切割** for speed and grid size, **鏡頭** for camera angle, first-cut close-up and frame rate, and **音效** for sound. The preview can play at quarter speed without changing export speed.
 4. Choose a resolution and press **匯出 MP4**. Multiple pictures produce a ZIP. For silent video set volume to zero.
 
-Tested in desktop Chrome and Edge on Windows. Requires WebGL 2 and WebCodecs with H.264 and, for sound, AAC. Use Node.js 22 with `npm ci`, `npm run build` and `npm test` for development. The browser tests require Chrome. The build also writes `docs/index.html` for GitHub Pages. See [MIT license](LICENSE) and [third-party notices](THIRD-PARTY.txt).
+Tested in desktop Chrome and Edge on Windows. Requires WebGL 2 and WebCodecs with H.264 and WebAssembly for the bundled [FFmpeg AAC fallback](aac-source/) on browsers without native AAC. Use Node.js 22 with `npm ci`, `npm run build` and `npm test` for development. The browser tests require Chrome. The build also writes `docs/index.html` for GitHub Pages. See [MIT license](LICENSE) and [third-party notices](THIRD-PARTY.txt).
 
 ## 繁體中文
 
@@ -50,7 +50,7 @@ Tested in desktop Chrome and Edge on Windows. Requires WebGL 2 and WebCodecs wit
 
 ## 相容性和限制
 
-需要 WebGL 2 及支援 H.264 的 WebCodecs，含音效時也需要 AAC 編碼器。測試使用 Windows 和桌面 Chrome。若無法顯示 3D，請檢查硬體加速及顯示卡支援。若缺少 AAC，可把音量調至 0。高解析度長片和大型批次仍會使用較多記憶體，必要時可減少張數或解析度。中文字型取決於作業系統。
+需要 WebGL 2 及支援 H.264 的 WebCodecs，缺少原生 AAC 時會改用內建的 [FFmpeg WebAssembly 編碼器](aac-source/)，離線也能保留聲音。測試使用 Windows 和桌面 Chrome。若無法顯示 3D，請檢查硬體加速及顯示卡支援。高解析度長片和大型批次仍會使用較多記憶體，必要時可減少張數或解析度。中文字型取決於作業系統。
 
 這是程序化 3D 動畫。由幾何位置計算刀尖與刀跟的接觸，分割預定的橫縱切線，以阻尼位移、接觸限制和輕微傾斜表現方塊受力。沒有做任意方向的網格布林切割、材料破裂求解或完整的剛體模擬。為了讓切口能露出新線索，色彩會跟著刀刃推進，像素數可能比完整落刀次數先變化。結尾方塊合攏，再顯示裁切後的清晰原圖。
 
@@ -87,3 +87,4 @@ npm run matrix -- 10 decode-run
 ## 授權
 
 專案採 MIT，詳見 LICENSE。內嵌 Three.js、fflate 和 mp4-muxer 的授權列於 THIRD-PARTY.txt 及 HTML。mp4-muxer 5.2.2 已停止維護，仍使用鎖定版本，日後替換時應重做輸出驗證。上傳的圖片及作業系統字型不在授權範圍內。
+

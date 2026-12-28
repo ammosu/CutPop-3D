@@ -6,6 +6,9 @@ const js = require("esbuild").buildSync({
   minify: true,
 }).outputFiles[0].text;
 const license =
+  "AAC-LC fallback: @audio/encode-aac 1.3.0, FFmpeg 7.1.5 (LGPL-2.1-or-later). Source and rebuild instructions: https://github.com/ammosu/CutPop-3D/tree/v2.0.1/aac-source\n" +
+  fs.readFileSync("aac-source/LICENSE", "utf8") +
+  fs.readFileSync("aac-source/LICENSE.ffmpeg", "utf8") +
   fs.readFileSync("node_modules/three/LICENSE", "utf8") +
   "\n" +
   fs.readFileSync("LICENSE", "utf8") +

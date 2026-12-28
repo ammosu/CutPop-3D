@@ -1,4 +1,5 @@
 import { Muxer, ArrayBufferTarget } from "mp4-muxer";
+import { softwareAAC } from "./software-aac.js";
 import { canvas, render } from "./scene.js";
 const rate = 48000;
 export function track(o) {
@@ -82,14 +83,14 @@ export async function encode(o, width, progress, signal) {
     throw Error(
       "此瀏覽器無法編碼 H.264，請改用電腦版 Chrome 或 Edge，或降低解析度。",
     );
-  if (
-    audio &&
-    (!window.AudioEncoder ||
-      !(await AudioEncoder.isConfigSupported(ac)).supported)
-  )
-    throw Error(
-      "此瀏覽器不支援 AAC，請改用 Windows 版 Chrome 或將音量調成 0。",
-    );
+  let nativeAAC = false;
+  if (audio && window.AudioEncoder && window.AudioData) {
+    try {
+      nativeAAC = (await AudioEncoder.isConfigSupported(ac)).supported;
+    } catch {
+      /* Unsupported configurations can also reject the probe. */
+    }
+  }
   let mux = new Muxer({
     target: new ArrayBufferTarget(),
     video: { codec: "avc", width, height: cv.height },
@@ -109,7 +110,9 @@ export async function encode(o, width, progress, signal) {
     } while (enc.encodeQueueSize > 8);
   }
   try {
-    if (audio) {
+    if (audio && !nativeAAC) {
+      await softwareAAC(track(o), mux, signal);
+    } else if (audio) {
       ae = new AudioEncoder({
         output: (...v) => mux.addAudioChunk(...v),
         error,

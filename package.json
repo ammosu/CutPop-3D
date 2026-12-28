@@ -1,6 +1,6 @@
 {
   "name": "cutpop-studio",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -10,6 +10,7 @@
     "matrix": "node matrix.cjs"
   },
   "dependencies": {
+    "@audio/encode-aac": "1.3.0",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.4",
     "mp4-muxer": "^5.2.2",
