@@ -1,4 +1,5 @@
 import { options, loadPreset, keys } from "./jelly.js";
+import { restore, remember, forget } from "./preferences.js";
 import { t as tr, initLanguage } from "./language.js";
 import { bindImports, decodeImage } from "./imports.js";
 import { Zip, ZipPassThrough } from "fflate";
@@ -68,8 +69,8 @@ $("help").onclick = () => {
   dialog(
     tr("用一張圖做猜謎短片"),
     document.documentElement.lang === "en"
-      ? "Choose a sample or drop an image, then enter your question and answer. Adjust the pace in Cuts. Press Space to play or pause, drag the timeline to seek, or use the comma and period keys to step one frame. Prev cut and Next cut jump to blade contact. Slow motion affects preview only. Enable a first-cut close-up in Camera. The initial preview shows a mid-cut frame. Export always starts at the beginning. Images stay on your device and are cleared on reload."
-      : "選擇範例或拖入圖片，填入問題與答案。切換「切割」調整節奏，按空白鍵播放或暫停，也可以拖曳時間軸。「上一刀」和「下一刀」可檢查接觸砧板的瞬間，慢放只影響預覽。按逗號或句點可往前或往後移動一格。「鏡頭」可開啟第一刀特寫。初始畫面停在切割中段，播放及匯出會從頭開始。圖片只在本機處理，重整後會清除。建議使用 Windows 電腦版 Chrome 或 Edge 匯出。",
+      ? "Choose a sample or drop an image, then enter your question and answer. Adjust the pace in Cuts. Press Space to play or pause, drag the timeline to seek, or use the comma and period keys to step one frame. Prev cut and Next cut jump to blade contact. Slow motion affects preview only. Enable a first-cut close-up in Camera. The initial preview shows a mid-cut frame. Export always starts at the beginning. This browser remembers settings and the opening question. Reset clears them. Images, filenames and answers are cleared on reload."
+      : "選擇範例或拖入圖片，填入問題與答案。切換「切割」調整節奏，按空白鍵播放或暫停，也可以拖曳時間軸。「上一刀」和「下一刀」可檢查接觸砧板的瞬間，慢放只影響預覽。按逗號或句點可往前或往後移動一格。「鏡頭」可開啟第一刀特寫。初始畫面停在切割中段，播放及匯出會從頭開始。此瀏覽器會自動記住設定和開場問題，按「重設」可清除。圖片、檔名和答案不會儲存。建議使用 Windows 電腦版 Chrome 或 Edge 匯出。",
   );
 };
 all("nav button").forEach(
@@ -156,6 +157,7 @@ function toggle() {
 $("prev").onclick = () => jump(-1);
 $("next").onclick = () => jump(1);
 $("rate").onchange = () => {
+  remember(muted, originalQuestion);
   if (playing) {
     pause();
     toggle();
@@ -188,10 +190,14 @@ $("listen").onclick = () => {
   pause();
   playAudio(0.52, 2.6, 1);
 };
-$("mute").innerHTML = icon("sound");
-$("mute").onclick = () => {
-  muted = !muted;
+function setMuted(value) {
+  muted = value;
+  $("mute").setAttribute("aria-pressed", String(muted));
   $("mute").innerHTML = icon(muted ? "quiet" : "sound");
+}
+$("mute").onclick = () => {
+  setMuted(!muted);
+  remember(muted, originalQuestion);
   if (muted) stopAudio();
   else if (playing) playAudio(time, o.plan.duration - time);
 };
@@ -357,6 +363,8 @@ $("settings").oninput = (e) => {
     batch[active].position = $("position").value;
   }
   if (e.target !== $("file") && e.target !== $("size")) update(e);
+  if (!["file", "current", "answer"].includes(e.target.id))
+    remember(muted, originalQuestion);
 };
 $("settings").onsubmit = (e) => e.preventDefault();
 let defaultAnswer = null;
@@ -401,7 +409,6 @@ function choose(i, im = sample(i)) {
   );
   defaultAnswer = i;
   $("answer").value = tr(names[i]) || "";
-  $("position").value = 50;
   crop();
   poster = true;
   update();
@@ -416,6 +423,8 @@ names.forEach((name, i) => {
   $("examples").append(b);
 });
 $("reset").onclick = () => {
+  forget();
+  setMuted(false);
   $("settings").reset();
   loadPreset("jelly");
   originalQuestion = true;
@@ -458,8 +467,8 @@ async function upload(list) {
       items.push({
         image,
         name: file.name,
-        position: 50,
-        aspect: "auto",
+        position: $("position").value,
+        aspect: $("aspect").value,
         answer: "",
       });
     }
@@ -574,7 +583,9 @@ let originalQuestion = true;
 $("question").addEventListener("input", () => {
   originalQuestion = false;
 });
-loadPreset("jelly");
+const saved = restore();
+originalQuestion = saved.originalQuestion;
+setMuted(saved.muted);
 $("audition").onclick = () => $("listen").click();
 function translateSamples() {
   if (originalQuestion)
