@@ -28,6 +28,10 @@ const { chromium } = require("playwright-core"),
     );
     fs.mkdirSync("test-output", { recursive: true });
     const tab = (i) => p.locator("nav button").nth(i).click();
+    assert.equal(
+      await p.locator("#counter").evaluate((el) => el.selectedIndex),
+      1,
+    );
     await p.selectOption("#size", "360");
     await tab(1);
     assert(!(await p.isChecked("#showBoard")));
@@ -107,7 +111,12 @@ const { chromium } = require("playwright-core"),
     await p.selectOption("#material", "pudding");
     await tab(1);
     await p.check("#showBoard");
+    await p.selectOption("#counter", { index: 0 });
     await p.click("#reset");
+    assert.equal(
+      await p.locator("#counter").evaluate((el) => el.selectedIndex),
+      1,
+    );
     assert(!(await p.isChecked("#showBoard")));
     assert.equal(await p.inputValue("#material"), "jelly");
     assert.equal(await p.inputValue("#format"), "portrait");
