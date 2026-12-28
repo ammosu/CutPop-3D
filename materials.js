@@ -111,7 +111,9 @@ export function mesh(parent, geometry, material, x = 0, y = 0, z = 0) {
   return item;
 }
 const mat = (opts) => new T.MeshStandardMaterial(opts);
-export function board(scene) {
+export function board(root) {
+  const scene = new T.Group();
+  root.add(scene);
   const grain = timber();
   const wood = mat({
     map: grain,
@@ -174,7 +176,7 @@ export function board(scene) {
     bumpMap: noise,
     bumpScale: 0.003,
   });
-  const table = mesh(scene, new T.PlaneGeometry(130, 130), floor, 0, -0.36);
+  const table = mesh(root, new T.PlaneGeometry(130, 130), floor, 0, -0.36);
   table.rotation.x = -Math.PI / 2;
   table.castShadow = false;
   // Contact occlusion below the cutting board.
@@ -208,7 +210,7 @@ export function board(scene) {
   });
   shade.wrapS = shade.wrapT = T.ClampToEdgeWrapping;
   const contact = mesh(
-    scene,
+    root,
     new T.PlaneGeometry(4.74, 4.74),
     new T.MeshBasicMaterial({
       map: shade,
@@ -226,7 +228,9 @@ export function board(scene) {
     [0x955a43, 0x23242b],
     [0xfffedf, 0xb6c1c4],
   ];
-  return (i) => {
+  return (i, sx, sz) => {
+    scene.scale.set(0.24 + 0.76 * sx, 1, 0.24 + 0.76 * sz);
+    contact.scale.set(sx, sz, 1);
     wood.color.setHex(tones[i][0]);
     floor.color.setHex(tones[i][1]);
   };

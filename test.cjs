@@ -42,6 +42,10 @@ const { chromium } = require("playwright-core"),
     await p.selectOption("#size", "1080");
     await save("demo");
     await p.locator("#file").setInputFiles("desktop.png");
+    await p.waitForFunction(
+      () => document.querySelector("#current").options.length === 1,
+    );
+    await p.selectOption("#aspect", "1:1");
     await p.waitForSelector("#position", { state: "visible" });
     await p.fill("#answer", "測試圖片");
     await p.selectOption("#size", "360");

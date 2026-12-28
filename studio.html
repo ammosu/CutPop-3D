@@ -466,7 +466,7 @@
           </label>
           <div id="dropHint" role="status" hidden>放開即可匯入圖片</div>
           <div id="queue" hidden>
-            <label for="current">批次圖片 · 逐張設定答案和裁切</label>
+            <label for="current">批次圖片 · 逐張設定比例、答案和裁切</label>
             <div class="row">
               <select id="current"></select
               ><button type="button" style="flex-shrink: 0" id="remove">
@@ -475,6 +475,19 @@
             </div>
             <small>問題、切割與音效共用。重新選圖會替換整批。</small>
           </div>
+          <label for="aspect" class="between"
+            >圖片比例<small id="ratioLabel"></small
+          ></label>
+          <select id="aspect">
+            <option value="auto">原圖比例 · 完整保留</option>
+            <option value="1:1">1:1　正方形</option>
+            <option value="4:3">4:3　橫向</option>
+            <option value="16:9">16:9　寬螢幕</option>
+            <option value="2:1">2:1　扁寬</option>
+            <option value="3:1">3:1　橫幅</option>
+            <option value="3:4">3:4　直向</option>
+            <option value="9:16">9:16　長直幅</option>
+          </select>
           <div id="crop" hidden>
             <label for="position">調整裁切位置</label
             ><input type="range" min="0" max="100" id="position" />
@@ -544,7 +557,7 @@
           <label class="between" for="orbit">左右視角<output></output></label
           ><input id="orbit" type="range" min="-25" max="25" value="12" />
           <label class="between" for="height">方塊厚度<output></output></label
-          ><input id="height" type="range" min="25" max="75" value="52" />
+          ><input id="height" type="range" min="12" max="75" value="52" />
           <label class="between" for="spread">切開幅度<output></output></label
           ><input id="spread" type="range" min="50" max="155" value="100" />
         </div>

@@ -219,35 +219,66 @@ document.onkeydown = (e) => {
     toggle();
   }
 };
-function region(source, position) {
-  let { width: w, height: h } = source,
-    d = Math.min(w, h),
-    p = position / 100;
-
-  let im = canvas(1080),
-    c = im.getContext("2d");
-  c.fillStyle = "white";
-  c.fillRect(0, 0, 1080, 1080);
-  c.drawImage(source, (w - d) * p, (h - d) * p, d, d, 0, 0, 1080, 1080);
-  return { im, color: palette(im) };
+function region(source, position, aspect) {
+  const { width: w, height: h } = source;
+  const [a, b] = aspect.split(":").map(Number);
+  const auto = aspect === "auto";
+  const ratio = auto ? Math.max(1 / 3, Math.min(4, w / h)) : a / b;
+  const sx = Math.min(1, ratio),
+    sz = Math.min(1, 1 / ratio);
+  const im = canvas(Math.round(1080 * sx), Math.round(1080 * sz)),
+    ctx = im.getContext("2d");
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, im.width, im.height);
+  const scale = auto
+    ? Math.min(im.width / w, im.height / h)
+    : Math.max(im.width / w, im.height / h);
+  const anchor = auto ? 0.5 : position / 100;
+  ctx.drawImage(
+    source,
+    (im.width - w * scale) * anchor,
+    (im.height - h * scale) * anchor,
+    w * scale,
+    h * scale,
+  );
+  return { im, sx, sz, color: palette(im) };
 }
 function crop() {
-  $("crop").hidden = source.width === source.height;
-  let { im, color } = region(source, $("position").value);
-  $("thumb").getContext("2d").drawImage(im, 0, 0, 156, 156);
-  o.im = im;
-  o.color = color;
+  const aspect = $("aspect").value;
+  const part = region(source, $("position").value, aspect);
+  const { im, sx, sz } = part;
+  const ratio = sx / sz;
+  $("crop").hidden =
+    aspect === "auto" || Math.abs(source.width / source.height - ratio) < 1e-6;
+  $("ratioLabel").textContent =
+    aspect === "auto"
+      ? source.width +
+        " × " +
+        source.height +
+        (Math.abs(source.width / source.height - ratio) > 0.00001
+          ? " · 補白"
+          : "")
+      : "裁切成 " + aspect;
+  const thumb = $("thumb").getContext("2d");
+  thumb.clearRect(0, 0, 156, 156);
+  thumb.drawImage(im, 78 * (1 - sx), 78 * (1 - sz), 156 * sx, 156 * sz);
+  Object.assign(o, part);
 }
 function update(e) {
   pause();
-  if (e?.target === $("position")) crop();
+  if (e?.target === $("position") || e?.target === $("aspect")) crop();
   const val = (id) => +$(id).value;
   let n = val("grid"),
     plan = schedule(n, val("speed"), val("hold"));
   if (e?.target === $("macro")) {
     time = plan.cuts[0].end;
     poster = true;
-  } else if (e?.target === $("answer") || e?.target === $("hold")) {
+  } else if (
+    e?.target === $("answer") ||
+    e?.target === $("hold") ||
+    e?.target === $("aspect") ||
+    e?.target === $("position")
+  ) {
     poster = true;
     time = plan.reveal + 0.6;
   } else if (
@@ -294,6 +325,7 @@ function update(e) {
 }
 $("settings").oninput = (e) => {
   if (batch.length) {
+    batch[active].aspect = $("aspect").value;
     batch[active].answer = $("answer").value;
     batch[active].position = $("position").value;
   }
@@ -317,6 +349,7 @@ function switchTo(i) {
   active = i;
   const item = batch[i];
   source = item.image;
+  $("aspect").value = item.aspect;
   $("position").value = item.position;
   $("answer").value = item.answer;
   refresh();
@@ -389,7 +422,13 @@ async function upload(list) {
       );
       image.getContext("2d").drawImage(bitmap, 0, 0, image.width, image.height);
       bitmap.close?.();
-      items.push({ image, name: file.name, position: 50, answer: "" });
+      items.push({
+        image,
+        name: file.name,
+        position: 50,
+        aspect: "auto",
+        answer: "",
+      });
     }
     batch = items;
     all("#examples button").forEach((b) =>
@@ -438,7 +477,7 @@ $("save").onclick = async () => {
             ? o
             : {
                 ...o,
-                ...region(item.image, item.position),
+                ...region(item.image, item.position, item.aspect),
                 answer: item.answer,
               };
       blob = await encode(

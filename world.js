@@ -108,10 +108,17 @@ function create() {
     }
     if (renderer.domElement.width !== ctx.canvas.width)
       renderer.setSize(ctx.canvas.width, ctx.canvas.height, false);
-    surface(o.theme);
+    const { sx = 1, sz = 1 } = o;
+    surface(o.theme, sx, sz);
+    knife.scale.set(1, 1, Math.min(sx, sz));
+    photo.scale.set(sx, sz, 1);
     knife.visible = p.visible;
     knife.rotation.set(0, p.angle, p.pitch, "YXZ");
-    knife.position.set(p.x, p.y + 2.12 * Math.sin(p.pitch), p.z);
+    knife.position.set(
+      p.x * sx,
+      p.y + 2.12 * Math.sin(p.pitch),
+      p.z * (p.visible && !p.a ? 1 : sz),
+    );
     const progress = Math.min(1, t / o.plan.reveal);
     const swing = o.glide ? Math.sin(progress * Math.PI * 2) : 0;
     const yaw = (o.orbit ?? 12) + 6 * swing;
@@ -126,8 +133,11 @@ function create() {
       : 0;
     let tilt =
       ((((o.tilt ?? 36) + 3 * swing) * (1 - finish) + finish) * Math.PI) / 180;
-    let dist = (5.96 + 0.055 * Math.abs(yaw)) * (1 - finish) + 5.62 * finish;
+    let dist =
+      (5.96 + 0.055 * Math.abs(yaw)) * (1 - finish) +
+      (4.8 + 0.82 * sx) * finish;
     tilt += (Math.PI * 0.291 - tilt) * close;
+    dist *= 1 - (1 - finish) * 0.1 * (1 - sx);
     dist += (4.24 - dist) * close;
     dist /= 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
     camera.position.set(
@@ -144,12 +154,12 @@ function create() {
       const b = bucket(w, d, height),
         index = b.count++;
       let h = height * (1 - x.press - z.press);
-      obj.scale.set(x.size / w, h / height, z.size / d);
+      obj.scale.set((sx * x.size) / w, h / height, (sz * z.size) / d);
       obj.rotation.set(z.rock, 0, -x.rock);
       obj.position.set(
-        x.c,
+        x.c * sx,
         h * 0.5 + (Math.abs(z.rock) * d + Math.abs(x.rock) * w) * 0.5,
-        z.c,
+        z.c * sz,
       );
       obj.updateMatrix();
       b.setMatrixAt(index, obj.matrix);

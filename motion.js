@@ -182,7 +182,15 @@ export function state(o, t) {
     strength = o.spread ?? 1;
   const p = pose(o.plan, t, height);
   const rows = (axis, along) =>
-    row(o.plan, axis, t, p, strength, height, along);
+    row(
+      o.plan,
+      axis,
+      t,
+      p,
+      strength,
+      height,
+      along * (axis ? (o.sx ?? 1) : (o.sz ?? 1)),
+    );
   const X = rows(0, 0),
     Z = rows(1, 0);
   const cutting = p.a && t > p.a.contact;

@@ -24,6 +24,10 @@ const fs = require("node:fs");
         y: box.y + 70,
         data: { items: [], files: [file], dragOperationsMask: 1 },
       });
+    await p.waitForFunction(
+      () => document.querySelector("#current").options.length === 1,
+    );
+    await p.selectOption("#aspect", "1:1");
     await p.waitForSelector("#position", { state: "visible" });
     console.log("File drop on preview OK");
     const seek = await p.locator("#seek").boundingBox();
@@ -57,19 +61,21 @@ const fs = require("node:fs");
     await p.evaluate(() => {
       const d = new DataTransfer();
       d.setData("text/uri-list", "file:///tmp/photo.png");
-      document
-        .querySelector("#file")
-        .dispatchEvent(
-          new DragEvent("drop", {
-            bubbles: true,
-            cancelable: true,
-            dataTransfer: d,
-          }),
-        );
+      document.querySelector("#file").dispatchEvent(
+        new DragEvent("drop", {
+          bubbles: true,
+          cancelable: true,
+          dataTransfer: d,
+        }),
+      );
     });
     const chooser = p.waitForEvent("filechooser");
     await p.click("#pick");
     await (await chooser).setFiles(file);
+    await p.waitForFunction(
+      () => document.querySelector("#current").options.length === 1,
+    );
+    await p.selectOption("#aspect", "1:1");
     await p.waitForSelector("#position", { state: "visible" });
     console.log("File URI fallback picker OK");
     await p.click("#reset");
@@ -113,7 +119,7 @@ const fs = require("node:fs");
       await p
         .waitForFunction(
           () =>
-            !document.querySelector("#crop").hidden ||
+            document.querySelector("#current").options.length === 1 ||
             (document.querySelector("#modal").open &&
               document.querySelector("#close").disabled === false),
           null,
@@ -123,7 +129,7 @@ const fs = require("node:fs");
       let result = await p.evaluate(() =>
         document.querySelector("#modal").open
           ? document.querySelector("#message").textContent
-          : document.querySelector("#crop").hidden
+          : document.querySelector("#current").options.length !== 1
             ? "ignored"
             : "imported",
       );

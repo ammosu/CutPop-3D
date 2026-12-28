@@ -36,18 +36,17 @@ const { unzipSync } = require("fflate");
       }
       return list;
     });
-    await p
-      .locator("#file")
-      .setInputFiles(
-        images.map((img, i) => ({
-          name: "sample" + i + ".png",
-          mimeType: "image/png",
-          buffer: Buffer.from(img, "base64"),
-        })),
-      );
+    await p.locator("#file").setInputFiles(
+      images.map((img, i) => ({
+        name: "sample" + i + ".png",
+        mimeType: "image/png",
+        buffer: Buffer.from(img, "base64"),
+      })),
+    );
     await p.waitForSelector("#current");
     for (let i = 0; i < 8; i++) {
       await p.selectOption("#current", String(i));
+      await p.selectOption("#aspect", "1:1");
       await p.fill("#answer", "第 " + (i + 1) + " 題");
       await p.locator("#position").press(i % 2 ? "ArrowRight" : "ArrowLeft");
     }
