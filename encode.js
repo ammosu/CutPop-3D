@@ -69,8 +69,10 @@ export function track(o) {
   for (let i = 0; i < pcm.length; i++) pcm[i] = 0.95 * Math.tanh(pcm[i]);
   return pcm;
 }
-export async function encode(o, width, progress, signal) {
-  const cv = canvas(width, (width * 16) / 9),
+export async function encode(o, short, progress, signal) {
+  const long = (short * 16) / 9,
+    width = o.wide ? long : short,
+    cv = canvas(width, o.wide ? short : long),
     fps = o.fps || 30,
     count = Math.ceil(o.plan.duration * fps);
   const audio = o.volume > 0 && (o.chime || o.sound !== 2);
@@ -84,7 +86,7 @@ export async function encode(o, width, progress, signal) {
     codec: fps === 60 ? "avc1.42002a" : "avc1.420028",
     width,
     height: cv.height,
-    bitrate: width * width * (fps === 60 ? 16 : 11),
+    bitrate: short * short * (fps === 60 ? 16 : 11),
     framerate: fps,
     avc: { format: "avc" },
   };

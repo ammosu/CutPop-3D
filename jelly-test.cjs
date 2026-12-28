@@ -30,8 +30,10 @@ const { chromium } = require("playwright-core"),
     const tab = (i) => p.locator("nav button").nth(i).click();
     await p.selectOption("#size", "360");
     await tab(1);
-    assert(await p.isChecked("#showBoard"));
-    await p.uncheck("#showBoard");
+    assert(!(await p.isChecked("#showBoard")));
+    assert.equal(await p.inputValue("#material"), "jelly");
+    assert.equal(await p.inputValue("#format"), "portrait");
+    await p.selectOption("#format", "landscape");
     await p.selectOption("#grid", "16");
     await p.locator("#speed").press("End");
     await tab(2);
@@ -60,6 +62,20 @@ const { chromium } = require("playwright-core"),
       const file = "test-output/" + name + ".mp4";
       await (await wait).saveAs(file);
       await p.click("#close");
+      const dims = execFileSync("ffprobe", [
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=width,height",
+        "-of",
+        "csv=p=0",
+        file,
+      ])
+        .toString()
+        .trim();
+      assert.equal(dims, "640,360");
       const pcm = execFileSync(
         "ffmpeg",
         [
@@ -88,8 +104,48 @@ const { chromium } = require("playwright-core"),
     assert.equal(levels.size, 4);
     await p.selectOption("#material", "jelly");
     assert(await p.isVisible("#gelSettings"));
+    await p.selectOption("#material", "pudding");
+    await tab(1);
+    await p.check("#showBoard");
     await p.click("#reset");
-    assert(await p.isChecked("#showBoard"));
+    assert(!(await p.isChecked("#showBoard")));
+    assert.equal(await p.inputValue("#material"), "jelly");
+    assert.equal(await p.inputValue("#format"), "portrait");
+    for (const [format, color, channel] of [
+      ["landscape", "blue", 2],
+      ["portrait", "red", 0],
+    ]) {
+      await p.selectOption("#format", format);
+      const url = await p.evaluate((color) => {
+        const c = document.createElement("canvas");
+        c.width = c.height = 64;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 64, 64);
+        return c.toDataURL();
+      }, color);
+      await p.locator("#file").setInputFiles({
+        name: format + ".png",
+        mimeType: "image/png",
+        buffer: Buffer.from(url.split(",")[1], "base64"),
+      });
+      await p.waitForFunction(
+        (name) => document.querySelector("#current").textContent.includes(name),
+        format,
+      );
+      await p.locator("#seek").press("Home");
+      const rgb = await p.evaluate(() => {
+        const c = document.querySelector("#screen");
+        const data = c
+          .getContext("2d")
+          .getImageData(c.width === 960 ? 620 : 240, c.height / 2, 60, 60).data;
+        return [0, 1, 2].map(
+          (k) => data.reduce((s, x, i) => s + (i % 4 === k ? x : 0), 0) / 3600,
+        );
+      });
+      console.log(format, rgb);
+      assert(rgb[channel] > rgb[2 - channel] + 50);
+    }
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

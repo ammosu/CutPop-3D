@@ -217,6 +217,10 @@
     .primary:hover {
       background: #4726d7;
     }
+    #screen.wide {
+      width: 100%;
+      aspect-ratio: 16/9;
+    }
     footer select {
       width: 43%;
       height: 50px;
@@ -502,7 +506,7 @@
         id="screen"
         width="540"
         height="960"
-        aria-label="直式影片預覽"
+        aria-label="影片預覽"
       ></canvas>
       <div class="player">
         <button id="play" title="播放或暫停"></button><span id="now"></span
@@ -594,9 +598,7 @@
             <option>胡桃木 · 霧黑</option>
             <option>白橡木 · 灰藍</option>
           </select>
-          <label
-            ><input type="checkbox" id="showBoard" checked /> 顯示砧板</label
-          >
+          <label><input type="checkbox" id="showBoard" /> 顯示砧板</label>
           <label for="grid">最終格數</label
           ><select id="grid">
             <option value="16">16 × 16　·　30 刀</option>
@@ -674,7 +676,7 @@
         <div class="pane" hidden>
           <label for="material">方塊材質</label
           ><select id="material">
-            <option value="jelly">果凍</option>
+            <option value="jelly" selected>果凍</option>
             <option value="pudding">布丁</option>
             <option value="crystal">水晶果凍</option>
             <option value="solid">一般方塊</option>
@@ -716,11 +718,18 @@
             試聽切割聲
           </button>
         </div>
+        <label class="row between" for="format"
+          >影片比例
+          <select id="format" style="width: 60%">
+            <option value="portrait">9:16 直式</option>
+            <option value="landscape">16:9 橫式</option>
+          </select></label
+        >
         <footer class="row">
           <select id="size" aria-label="影片解析度">
-            <option value="720">720p · 9:16</option>
-            <option value="1080">1080p · 9:16</option>
-            <option value="360">360p · 9:16</option></select
+            <option value="720">720p</option>
+            <option value="1080">1080p</option>
+            <option value="360">360p</option></select
           ><button class="primary" type="button" id="save" data-icon="download">
             匯出 MP4
           </button>

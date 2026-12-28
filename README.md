@@ -4,12 +4,12 @@
 
 ## English
 
-[Watch the jelly demo with sound](https://github.com/ammosu/CutPop-3D/releases/download/v3.0.0/CutPop-3D-Jelly.mp4). Under **Material**, choose Jelly, Pudding, Crystal jelly or Solid. The soft presets use animated mesh deformation and damped springs. Changing presets resets the material controls. Under **Cuts**, uncheck **Show cutting board** to place the pieces directly on the worktop. **Audio → Match material** selects a sound automatically. The nine slice and bubble samples were generated with OpenAI Sound, edited and embedded in the offline app.
+[Watch the jelly demo with sound](https://github.com/ammosu/CutPop-3D/releases/download/v3.0.0/CutPop-3D-Jelly.mp4). Under **Material**, choose Jelly, Pudding, Crystal jelly or Solid. The soft presets use animated mesh deformation and damped springs. Changing presets resets the material controls. Jelly is the default. The block starts in the average color of the cropped image. Enable **Cuts → Show cutting board** to add a board. **Audio → Match material** selects a sound automatically. The nine slice and bubble samples were generated with OpenAI Sound, edited and embedded in the offline app.
 
-Create vertical 3D guessing videos from your own pictures. CutPop renders a knife slicing a block into progressively smaller colored tiles. Your pictures stay in your browser. No sign-in, server processing or watermark.
+Create portrait or landscape 3D guessing videos from your own pictures. CutPop renders a knife slicing a block into progressively smaller colored tiles. Your pictures stay in your browser. No sign-in, server processing or watermark.
 
 1. Open the [web app](https://ammosu.github.io/CutPop-3D/) or download the standalone HTML above. Click **English** in the top right. Your language is remembered locally. Custom text stays unchanged.
-2. Under **Content**, select a sample or drop up to eight JPG, PNG, WebP, AVIF, GIF or BMP images. You can also paste image data with Ctrl+V. If a desktop shares only a local path, use the file picker. The default preserves the entire image, padding ratios outside 1:3 to 4:1. Select Image ratio to crop individual pictures, including 2:1 and 3:1 banners. Videos stay vertical. Set the question and each answer. Changing the batch or reloading clears your edits.
+2. Under **Content**, select a sample or drop up to eight JPG, PNG, WebP, AVIF, GIF or BMP images. You can also paste image data with Ctrl+V. If a desktop shares only a local path, use the file picker. The default preserves the entire image, padding ratios outside 1:3 to 4:1. Select Image ratio to crop individual pictures, including 2:1 and 3:1 banners. Choose **Video format** above Export to switch between 9:16 portrait and [16:9 landscape](https://github.com/ammosu/CutPop-3D/releases/download/v3.1.0/CutPop-Landscape.mp4) independently of the image crop. Set the question and each answer. Changing the batch or reloading clears your edits.
 3. Use **Cuts** for speed and grid size, **Camera** for camera angle, first-cut close-up and frame rate, and **Audio** for sound. The preview can play at quarter speed without changing export speed.
 4. Choose a resolution and press **Export MP4**. Multiple pictures produce a ZIP. For silent video set volume to zero.
 
@@ -17,19 +17,19 @@ Tested in desktop Chrome and Edge on Windows. Requires WebGL 2 and WebCodecs wit
 
 ## 繁體中文
 
-用自己的圖片，在電腦瀏覽器製作 9:16 猜謎短片。網頁、3D 幾何、材質、內建圖案及音效都在本機執行，沒有帳號、上傳或浮水印。CutPop 採 MIT 授權，為獨立開發的生成器。
+用自己的圖片，在電腦瀏覽器製作 9:16 或 16:9 猜謎短片。網頁、3D 幾何、材質、內建圖案及音效都在本機執行，沒有帳號、上傳或浮水印。CutPop 採 MIT 授權，為獨立開發的生成器。
 
 ## 快速使用
 
 右上角可切換繁中與 English。瀏覽器會記住語言。影片中的計數器和未修改的預設文字會跟著切換，自訂題目和答案保持原樣。
 
 1. 用 Windows 桌面 Chrome 開啟隨附的 CutPop.html。單獨提供的 CutPop-3D.html 內容相同，可直接離線開啟，不需要安裝 Node.js 或 Blender。
-2. 點選範例，或拖入 1 至 8 張 JPG、PNG、WebP、AVIF、GIF 或 BMP（取靜態畫面）。可用 Ctrl+V 貼上圖片。若 Ubuntu 只傳遞檔案路徑，請按「改用選檔」。預設保留原圖比例，超過 4:1 或窄於 1:3 時補白。可改選 1:1、4:3、16:9、2:1、3:1、3:4、9:16 並調整裁切位置，影片維持 9:16，透明區域以白色填充。原圖在記憶體中縮至長邊不超過 2160 像素。
+2. 點選範例，或拖入 1 至 8 張 JPG、PNG、WebP、AVIF、GIF 或 BMP（取靜態畫面）。可用 Ctrl+V 貼上圖片。若 Ubuntu 只傳遞檔案路徑，請按「改用選檔」。預設保留原圖比例，超過 4:1 或窄於 1:3 時補白。可改選 1:1、4:3、16:9、2:1、3:1、3:4、9:16 並調整裁切位置，透明區域以白色填充。原圖在記憶體中縮至長邊不超過 2160 像素。
 3. 在「圖文」輸入問題與答案。留空可隱藏。多張圖時，從選單逐張設定答案、圖片比例和裁切，其餘設定共用。改選範例、載入新圖片、按重設或重新整理頁面會清除舊批次，沒有自動存檔。
 4. 「切割」可改砧板配色、格數、計數器、動畫速度及答案停留時間。「鏡頭」可調整角度、方塊厚度和切開幅度。開啟第一刀特寫可近看切縫，畫面會在第二刀時拉回。切割時可關閉緩慢環繞，結尾仍會轉到俯視。
-5. 「材質」可選果凍、布丁、水晶果凍或一般方塊，切換時會重設材質參數。軟材質以網格變形及阻尼彈簧模擬回彈。「切割」取消勾選「顯示砧板」可讓方塊直接放在檯面上。預覽和輸出同步套用。
+5. 「材質」可選果凍、布丁、水晶果凍或一般方塊，切換時會重設材質參數。軟材質以網格變形及阻尼彈簧模擬回彈。預設使用果凍，起始顏色取自裁切後圖片的平均色。砧板預設隱藏，可在「切割」勾選「顯示砧板」。預覽和輸出同步套用。
 6. 「音效」預設跟隨材質，也能指定切割聲或關閉。九段切割與氣泡取樣由 OpenAI Sound 生成，剪輯後內嵌於網頁。[果凍有聲示範](https://github.com/ammosu/CutPop-3D/releases/download/v3.0.0/CutPop-3D-Jelly.mp4)。揭曉提示音另有開關，音量設為 0 可移除整條音軌。播放器的靜音鍵只影響預覽。
-7. 選擇解析度並按匯出。單張下載 H.264 MP4，多張依選取順序編號後打包 ZIP。匯出從頭開始，進度視窗可以取消。請保持分頁開啟直到完成。
+7. 在「影片比例」選擇直式 9:16（預設）或[橫式 16:9](https://github.com/ammosu/CutPop-3D/releases/download/v3.1.0/CutPop-Landscape.mp4)，再選擇解析度並按匯出。影片比例和圖片裁切可分別調整。單張下載 H.264 MP4，多張依選取順序編號後打包 ZIP。匯出從頭開始，進度視窗可以取消。請保持分頁開啟直到完成。
 
 ## 看清楚落刀動作
 
@@ -44,7 +44,7 @@ Tested in desktop Chrome and Edge on Windows. Requires WebGL 2 and WebCodecs wit
 | 設定 | 預設版 | 第一刀特寫 |
 |---|---|---|
 | 圖片 | 墨鏡貓 | 墨鏡貓 |
-| 場景 | 楓木 · 松綠 | 胡桃木 · 霧黑 |
+| 場景 | 隱藏砧板 · 松綠 | 胡桃木 · 霧黑 |
 | 格數 | 32 × 32 | 16 × 16 |
 | 動畫速度 | 100% | 75% |
 | 特寫 / 環繞 | 關 / 開 | 開 / 開 |

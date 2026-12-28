@@ -206,7 +206,8 @@ export function render(cv, t, o, samples = 1) {
     { reveal } = o.plan;
   c.save();
   try {
-    c.scale(cv.width / 540, cv.width / 540);
+    const scale = Math.min(cv.width, cv.height) / 540;
+    c.scale(scale, scale);
     let middle;
     for (let i = 0; i < samples; i++) {
       const offset = (((i + 0.5) / samples - 0.5) * 0.54) / (o.fps || 30);
@@ -214,11 +215,28 @@ export function render(cv, t, o, samples = 1) {
       if (i === Math.floor(samples / 2)) middle = p;
     }
     const { k, pixels } = middle;
-    lines(c, o.question, 105, 49, "#fff");
+    if (o.wide) {
+      const shade = c.createLinearGradient(0, 0, 405, 0);
+      shade.addColorStop(0, "rgba(14,12,34,.68)");
+      shade.addColorStop(0.7, "rgba(14,12,34,.49)");
+      shade.addColorStop(1, "rgba(14,12,34,0)");
+      c.fillStyle = shade;
+      c.fillRect(0, 0, 405, 540);
+      c.translate(184, 0);
+      c.scale(0.665, 0.665);
+      c.translate(-270, 0);
+    }
+    lines(
+      c,
+      o.question,
+      o.wide ? (o.counter >= 2 && t < reveal ? 406 : 330) : 105,
+      49,
+      "#fff",
+    );
     if (t >= reveal) {
       let u = Math.min(1, (t - reveal) * 4);
       c.save();
-      c.translate(270, 840);
+      c.translate(270, o.wide ? 490 : 840);
       let s = 0.78 + 0.22 * u + 0.095 * Math.sin(Math.PI * u);
       c.scale(s, s);
       c.translate(-270, 0);
@@ -229,6 +247,7 @@ export function render(cv, t, o, samples = 1) {
         [document.documentElement.lang === "en" ? "Cuts" : "刀數", k],
         [document.documentElement.lang === "en" ? "Pixels" : "像素", pixels],
       ].slice(0, 2 - o.counter);
+      if (o.wide) c.translate(0, -350);
       values.forEach(([name, val], i) => {
         let x = 270 + (i - (values.length - 1) / 2) * 214;
         box(c, x - 98, 794, 196, 66, 23, ink);

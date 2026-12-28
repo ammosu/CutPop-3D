@@ -6,8 +6,7 @@ import { board, chef, mesh, studio } from "./materials.js";
 import { state, smooth, eachTile } from "./motion.js";
 let world;
 const obj = new T.Object3D(),
-  rgb = new T.Color(),
-  white = new T.Color(0xfff1cc);
+  rgb = new T.Color();
 function create() {
   const renderer = new T.WebGLRenderer({
     antialias: true,
@@ -147,7 +146,17 @@ function create() {
     tilt += (Math.PI * 0.291 - tilt) * close;
     dist *= 1 - (1 - finish) * 0.1 * (1 - sx);
     dist += (4.24 - dist) * close;
-    dist /= 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
+    if (o.wide) {
+      camera.setViewOffset(960, 540, -164, 0, 960, 540);
+      dist =
+        (6.55 + 0.025 * Math.abs(yaw) - 0.65 * close) * (1 - finish) +
+        (o.showBoard ? 5.95 : 5.05) * finish;
+    } else {
+      camera.aspect = 9 / 16;
+      camera.clearViewOffset();
+      dist /= camera.aspect;
+    }
+    dist /= 2 * Math.tan((camera.fov * Math.PI) / 360);
     camera.position.set(
       Math.sin(orbit) * Math.sin(tilt) * dist,
       height * 0.45 + Math.cos(tilt) * dist,
@@ -156,10 +165,7 @@ function create() {
     camera.lookAt(0, height * 0.45, 0);
     if (oldImage !== o.im) colorsByRegion.clear();
     for (let b of batches.values()) b.count = 0;
-    white.setHex(
-      { jelly: 0xff739b, crystal: 0x89ecff, pudding: 0xffd070 }[o.gel?.kind] ??
-        0xfff1cc,
-    );
+
     eachTile(p, (x, z) => {
       const w = x.hi - x.lo,
         d = z.hi - z.lo;
@@ -186,15 +192,11 @@ function create() {
       );
       obj.updateMatrix();
       b.setMatrixAt(index, obj.matrix);
-      if (w === 4 && d === 4) rgb.copy(white);
-      else rgb.copy(regionColor(o, x.lo, z.lo, w, d));
+      rgb.copy(regionColor(o, x.lo, z.lo, w, d));
       if (x.blend < 1 || z.blend < 1) {
         const parentW = x.blend < 1 ? w * 2 : w,
           parentD = z.blend < 1 ? d * 2 : d;
-        const old =
-          parentW === 4 && parentD === 4
-            ? white
-            : regionColor(o, x.parent, z.parent, parentW, parentD);
+        const old = regionColor(o, x.parent, z.parent, parentW, parentD);
         rgb.lerp(old, 1 - x.blend * z.blend);
       }
       b.setColorAt(index, rgb);
@@ -221,7 +223,13 @@ function create() {
     photo.material.opacity = smooth((finish - 0.12) / 0.83);
     renderer.render(scene, camera);
     ctx.globalAlpha = alpha;
-    ctx.drawImage(renderer.domElement, 0, 0, 540, 960);
+    ctx.drawImage(
+      renderer.domElement,
+      0,
+      0,
+      o.wide ? 960 : 540,
+      o.wide ? 540 : 960,
+    );
     ctx.globalAlpha = 1;
     return p;
   };

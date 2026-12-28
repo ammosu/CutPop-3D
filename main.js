@@ -305,8 +305,16 @@ function update(e) {
   }
 
   time = Math.min(time, plan.duration);
+  const wide = $("format").value === "landscape";
+  const screen = $("screen");
+  if (screen.width !== (wide ? 960 : 540)) {
+    screen.width = wide ? 960 : 540;
+    screen.height = wide ? 540 : 960;
+    screen.classList.toggle("wide", wide);
+  }
   o = {
     ...o,
+    wide,
     n,
     plan,
     question: $("question").value,
