@@ -1,3 +1,4 @@
+import { bindImports, decodeImage } from "./imports.js";
 import { Zip, ZipPassThrough } from "fflate";
 import { canvas, render, sample, names, schedule, palette } from "./scene.js";
 import { track, encode } from "./encode.js";
@@ -42,6 +43,7 @@ let o = {},
 function dialog(title, message) {
   $("title").textContent = title;
   $("message").textContent = message;
+  $("pick").hidden = true;
   $("again").hidden = true;
   document.querySelector("progress").hidden = true;
   $("close").textContent = "關閉";
@@ -49,6 +51,10 @@ function dialog(title, message) {
 }
 $("close").onclick = () => (abort ? abort.abort() : $("modal").close());
 $("modal").oncancel = (e) => {
+  if ($("close").disabled) {
+    e.preventDefault();
+    return;
+  }
   if (abort) {
     e.preventDefault();
     abort.abort();
@@ -352,7 +358,18 @@ $("reset").onclick = () => {
   choose(0);
   all("nav button")[0].click();
 };
-$("drop").onclick = () => $("file").click();
+
+function importError(message) {
+  pause();
+  dialog("無法讀取圖片", message);
+  $("pick").hidden = false;
+}
+$("pick").onclick = () => {
+  $("modal").close();
+  $("file").click();
+};
+bindImports($("file"), upload, importError, () => $("modal").open || !!abort);
+
 async function upload(list) {
   let files = Array.from(list);
   if (!files.length || abort) return;
@@ -364,16 +381,14 @@ async function upload(list) {
   let items = [];
   try {
     for (let file of files) {
-      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
-        throw Error();
-      let bitmap = await createImageBitmap(file);
+      let bitmap = await decodeImage(file);
       let scale = Math.min(1, 2160 / Math.max(bitmap.width, bitmap.height));
       let image = canvas(
         Math.max(1, Math.round(scale * bitmap.width)),
         Math.max(1, Math.round(scale * bitmap.height)),
       );
       image.getContext("2d").drawImage(bitmap, 0, 0, image.width, image.height);
-      bitmap.close();
+      bitmap.close?.();
       items.push({ image, name: file.name, position: 50, answer: "" });
     }
     batch = items;
@@ -384,20 +399,15 @@ async function upload(list) {
     switchTo(0);
     $("modal").close();
   } catch {
-    dialog("無法讀取圖片", "請選擇有效的 JPG、PNG 或 WebP 圖片。");
+    importError(
+      "無法讀取「" +
+        files[items.length]?.name +
+        "」。請確認檔案可開啟，並使用 JPG、PNG、WebP、AVIF、GIF 或 BMP。",
+    );
   } finally {
     $("close").disabled = false;
   }
 }
-$("file").onchange = (e) => {
-  upload(e.target.files);
-  e.target.value = "";
-};
-document.ondragover = (e) => e.preventDefault();
-document.ondrop = (e) => {
-  e.preventDefault();
-  if (!$("modal").open) upload(e.dataTransfer.files);
-};
 function download() {
   let a = document.createElement("a");
   a.href = url;

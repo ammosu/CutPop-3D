@@ -170,6 +170,10 @@
       height: 44px;
     }
     #drop {
+      display: flex;
+      position: relative;
+      align-items: center;
+      margin: 0;
       border: 1.8px dashed #a9a2ed;
       background: #f7f6ff;
       border-radius: 14px;
@@ -366,6 +370,36 @@
         display: none;
       }
     }
+
+    #file {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    #drop:focus-within,
+    body.dragging #drop {
+      outline: 3px solid #593bf1;
+      background: #eeebff;
+    }
+    body.dragging #screen {
+      outline: 3px solid #593bf1;
+    }
+    #dropHint {
+      position: fixed;
+      z-index: 5;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #241d51;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 16px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
   </style>
   <header>
     <div class="brand">
@@ -419,17 +453,18 @@
       </nav>
       <form id="settings">
         <div class="pane">
-          <button type="button" id="drop">
-            <canvas width="156" height="156" id="thumb"></canvas
-            ><span>上傳或拖曳圖片<small>JPG、PNG、WebP · 可多選</small></span>
-          </button>
-          <input
-            type="file"
-            hidden
-            multiple
-            id="file"
-            accept="image/png,image/jpeg,image/webp"
-          />
+          <label id="drop">
+            <canvas width="156" height="156" id="thumb"></canvas>
+            <span>上傳或拖曳圖片<small>可多選，也可用 Ctrl+V 貼圖</small></span>
+            <input
+              type="file"
+              multiple
+              id="file"
+              aria-label="選擇圖片"
+              accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.avif,.gif,.bmp"
+            />
+          </label>
+          <div id="dropHint" role="status" hidden>放開即可匯入圖片</div>
           <div id="queue" hidden>
             <label for="current">批次圖片 · 逐張設定答案和裁切</label>
             <div class="row">
@@ -550,7 +585,7 @@
     <p id="message"></p>
     <progress hidden max="1"></progress>
     <div class="row">
-      <button id="close">關閉</button
+      <button id="pick" hidden>改用選檔</button><button id="close">關閉</button
       ><button hidden class="primary" id="again">再次下載</button>
     </div>
   </dialog>

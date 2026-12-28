@@ -7,7 +7,7 @@
 Create vertical 3D guessing videos from your own pictures. CutPop renders a knife slicing a block into progressively smaller colored tiles. Your pictures stay in your browser. No sign-in, server processing or watermark.
 
 1. Open the [web app](https://ammosu.github.io/CutPop-3D/) or download the standalone HTML above. The interface is in Traditional Chinese.
-2. Under **圖文**, select a sample or drop up to eight JPG, PNG or WebP images. Set the question and each answer. Changing the batch or reloading clears your edits.
+2. Under **圖文**, select a sample or drop up to eight JPG, PNG, WebP, AVIF, GIF or BMP images. You can also paste image data with Ctrl+V. If a desktop shares only a local path, use the file picker. Set the question and each answer. Changing the batch or reloading clears your edits.
 3. Use **切割** for speed and grid size, **鏡頭** for camera angle, first-cut close-up and frame rate, and **音效** for sound. The preview can play at quarter speed without changing export speed.
 4. Choose a resolution and press **匯出 MP4**. Multiple pictures produce a ZIP. For silent video set volume to zero.
 
@@ -20,7 +20,7 @@ Tested in desktop Chrome and Edge on Windows. Requires WebGL 2 and WebCodecs wit
 ## 快速使用
 
 1. 用 Windows 桌面 Chrome 開啟隨附的 CutPop.html。單獨提供的 CutPop-3D.html 內容相同，可直接離線開啟，不需要安裝 Node.js 或 Blender。
-2. 點選範例，或拖入 1 至 8 張 JPG、PNG、WebP。非正方形可水平或垂直調整裁切，透明區域以白色填充。原圖在記憶體中縮至長邊不超過 2160 像素。
+2. 點選範例，或拖入 1 至 8 張 JPG、PNG、WebP、AVIF、GIF 或 BMP（取靜態畫面）。可用 Ctrl+V 貼上圖片。若 Ubuntu 只傳遞檔案路徑，請按「改用選檔」。非正方形可水平或垂直調整裁切，透明區域以白色填充。原圖在記憶體中縮至長邊不超過 2160 像素。
 3. 在「圖文」輸入問題與答案。留空可隱藏。多張圖時，從選單逐張設定答案和裁切，其餘設定共用。改選範例、載入新圖片、按重設或重新整理頁面會清除舊批次，沒有自動存檔。
 4. 「切割」可改砧板配色、格數、計數器、動畫速度及答案停留時間。「鏡頭」可調整角度、方塊厚度和切開幅度。開啟第一刀特寫可近看切縫，畫面會在第二刀時拉回。切割時可關閉緩慢環繞，結尾仍會轉到俯視。
 5. 「音效」可選木砧板、木琴或關閉切割音，揭曉提示音另有開關。音量設為 0 可移除整條音軌。播放器的靜音鍵只影響預覽。
@@ -87,4 +87,5 @@ npm run matrix -- 10 decode-run
 ## 授權
 
 專案採 MIT，詳見 LICENSE。內嵌 Three.js、fflate 和 mp4-muxer 的授權列於 THIRD-PARTY.txt 及 HTML。mp4-muxer 5.2.2 已停止維護，仍使用鎖定版本，日後替換時應重做輸出驗證。上傳的圖片及作業系統字型不在授權範圍內。
+
 
