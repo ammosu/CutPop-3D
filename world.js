@@ -1,3 +1,4 @@
+import { t as tr } from "./language.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { board, chef, mesh, studio } from "./materials.js";
@@ -94,7 +95,7 @@ function create() {
     return color;
   }
   return (ctx, t, o, alpha = 1) => {
-    if (gl.isContextLost()) throw Error("WebGL 2 連線已中斷，請稍後重試。");
+    if (gl.isContextLost()) throw Error(tr("WebGL 2 連線已中斷，請稍後重試。"));
     const p = state(o, t),
       { height, X, Z, finish } = p;
     if (height !== oldHeight) {

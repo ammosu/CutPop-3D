@@ -226,8 +226,8 @@ export function render(cv, t, o, samples = 1) {
       c.restore();
     } else if (o.counter < 2) {
       let values = [
-        ["Cuts", k],
-        ["Pixels", pixels],
+        [document.documentElement.lang === "en" ? "Cuts" : "刀數", k],
+        [document.documentElement.lang === "en" ? "Pixels" : "像素", pixels],
       ].slice(0, 2 - o.counter);
       values.forEach(([name, val], i) => {
         let x = 270 + (i - (values.length - 1) / 2) * 214;

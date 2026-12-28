@@ -1,3 +1,4 @@
+import { t as tr, initLanguage } from "./language.js";
 import { bindImports, decodeImage } from "./imports.js";
 import { Zip, ZipPassThrough } from "fflate";
 import { canvas, render, sample, names, schedule, palette } from "./scene.js";
@@ -46,7 +47,7 @@ function dialog(title, message) {
   $("pick").hidden = true;
   $("again").hidden = true;
   document.querySelector("progress").hidden = true;
-  $("close").textContent = "關閉";
+  $("close").textContent = tr("關閉");
   if (!$("modal").open) $("modal").showModal();
 }
 $("close").onclick = () => (abort ? abort.abort() : $("modal").close());
@@ -63,8 +64,10 @@ $("modal").oncancel = (e) => {
 $("help").onclick = () => {
   pause();
   dialog(
-    "用一張圖做猜謎短片",
-    "選擇範例或拖入圖片，填入問題與答案。切換「切割」調整節奏，按空白鍵播放或暫停，也可以拖曳時間軸。「上一刀」和「下一刀」可檢查接觸砧板的瞬間，慢放只影響預覽。按逗號或句點可往前或往後移動一格。「鏡頭」可開啟第一刀特寫。初始畫面停在切割中段，播放及匯出會從頭開始。圖片只在本機處理，重整後會清除。建議使用 Windows 電腦版 Chrome 或 Edge 匯出。",
+    tr("用一張圖做猜謎短片"),
+    document.documentElement.lang === "en"
+      ? "Choose a sample or drop an image, then enter your question and answer. Adjust the pace in Cuts. Press Space to play or pause, drag the timeline to seek, or use the comma and period keys to step one frame. Prev cut and Next cut jump to blade contact. Slow motion affects preview only. Enable a first-cut close-up in Camera. The initial preview shows a mid-cut frame. Export always starts at the beginning. Images stay on your device and are cleared on reload."
+      : "選擇範例或拖入圖片，填入問題與答案。切換「切割」調整節奏，按空白鍵播放或暫停，也可以拖曳時間軸。「上一刀」和「下一刀」可檢查接觸砧板的瞬間，慢放只影響預覽。按逗號或句點可往前或往後移動一格。「鏡頭」可開啟第一刀特寫。初始畫面停在切割中段，播放及匯出會從頭開始。圖片只在本機處理，重整後會清除。建議使用 Windows 電腦版 Chrome 或 Edge 匯出。",
   );
 };
 all("nav button").forEach(
@@ -93,9 +96,10 @@ function draw() {
     pause();
     if (!$("modal").open)
       dialog(
-        "無法顯示 3D 場景",
-        "請確認 Chrome 已啟用硬體加速與 WebGL 2，關閉其他耗用顯示記憶體的分頁後重試。 " +
-          e.message,
+        tr("無法顯示 3D 場景"),
+        tr(
+          "請確認 Chrome 已啟用硬體加速與 WebGL 2，關閉其他耗用顯示記憶體的分頁後重試。 ",
+        ) + e.message,
       );
     return false;
   }
@@ -250,19 +254,22 @@ function crop() {
   const ratio = sx / sz;
   $("crop").hidden =
     aspect === "auto" || Math.abs(source.width / source.height - ratio) < 1e-6;
+  updateRatioLabel(aspect, ratio);
+  const thumb = $("thumb").getContext("2d");
+  thumb.clearRect(0, 0, 156, 156);
+  thumb.drawImage(im, 78 * (1 - sx), 78 * (1 - sz), 156 * sx, 156 * sz);
+  Object.assign(o, part);
+}
+function updateRatioLabel(aspect, ratio) {
   $("ratioLabel").textContent =
     aspect === "auto"
       ? source.width +
         " × " +
         source.height +
         (Math.abs(source.width / source.height - ratio) > 0.00001
-          ? " · 補白"
+          ? tr(" · 補白")
           : "")
-      : "裁切成 " + aspect;
-  const thumb = $("thumb").getContext("2d");
-  thumb.clearRect(0, 0, 156, 156);
-  thumb.drawImage(im, 78 * (1 - sx), 78 * (1 - sz), 156 * sx, 156 * sz);
-  Object.assign(o, part);
+      : tr("裁切成 ") + aspect;
 }
 function update(e) {
   pause();
@@ -319,11 +326,12 @@ function update(e) {
     let id = el.parentNode.htmlFor;
     el.value =
       val(id) +
-      (id === "orbit" || id === "tilt" ? "°" : id === "hold" ? " 秒" : "%");
+      (id === "orbit" || id === "tilt" ? "°" : id === "hold" ? tr(" 秒") : "%");
   });
   draw();
 }
 $("settings").oninput = (e) => {
+  if (e.target === $("answer")) defaultAnswer = null;
   if (batch.length) {
     batch[active].aspect = $("aspect").value;
     batch[active].answer = $("answer").value;
@@ -332,6 +340,7 @@ $("settings").oninput = (e) => {
   if (e.target !== $("file") && e.target !== $("size")) update(e);
 };
 $("settings").onsubmit = (e) => e.preventDefault();
+let defaultAnswer = null;
 let batch = [],
   active = 0;
 function refresh() {
@@ -343,9 +352,10 @@ function refresh() {
   );
   $("current").value = active;
   $("save").innerHTML =
-    icon("download") + (batch.length > 1 ? "匯出 ZIP" : "匯出 MP4");
+    icon("download") + (batch.length > 1 ? tr("匯出 ZIP") : tr("匯出 MP4"));
 }
 function switchTo(i) {
+  defaultAnswer = null;
   active = i;
   const item = batch[i];
   source = item.image;
@@ -370,7 +380,8 @@ function choose(i, im = sample(i)) {
   all("#examples button").forEach((b, j) =>
     b.setAttribute("aria-pressed", i === j),
   );
-  $("answer").value = names[i] || "";
+  defaultAnswer = i;
+  $("answer").value = tr(names[i]) || "";
   $("position").value = 50;
   crop();
   poster = true;
@@ -387,6 +398,8 @@ names.forEach((name, i) => {
 });
 $("reset").onclick = () => {
   $("settings").reset();
+  originalQuestion = true;
+  translateSamples();
   $("rate").value = "1";
   choose(0);
   all("nav button")[0].click();
@@ -394,7 +407,7 @@ $("reset").onclick = () => {
 
 function importError(message) {
   pause();
-  dialog("無法讀取圖片", message);
+  dialog(tr("無法讀取圖片"), message);
   $("pick").hidden = false;
 }
 $("pick").onclick = () => {
@@ -408,8 +421,8 @@ async function upload(list) {
   if (!files.length || abort) return;
   pause();
   if (files.length > 8)
-    return dialog("每批最多 8 張", "請分批製作，以減少記憶體用量。");
-  dialog("正在載入圖片", "請稍候…");
+    return dialog(tr("每批最多 8 張"), tr("請分批製作，以減少記憶體用量。"));
+  dialog(tr("正在載入圖片"), tr("請稍候…"));
   $("close").disabled = true;
   let items = [];
   try {
@@ -439,9 +452,9 @@ async function upload(list) {
     $("modal").close();
   } catch {
     importError(
-      "無法讀取「" +
+      tr("無法讀取「") +
         files[items.length]?.name +
-        "」。請確認檔案可開啟，並使用 JPG、PNG、WebP、AVIF、GIF 或 BMP。",
+        tr("」。請確認檔案可開啟，並使用 JPG、PNG、WebP、AVIF、GIF 或 BMP。"),
     );
   } finally {
     $("close").disabled = false;
@@ -457,8 +470,8 @@ $("again").onclick = download;
 $("save").onclick = async () => {
   pause();
   abort = new AbortController();
-  dialog("正在匯出", "準備編碼…");
-  $("close").textContent = "取消匯出";
+  dialog(tr("正在匯出"), tr("準備編碼…"));
+  $("close").textContent = tr("取消匯出");
   const bar = document.querySelector("progress");
   bar.hidden = false;
   bar.value = 0;
@@ -486,7 +499,7 @@ $("save").onclick = async () => {
         (v) => {
           bar.value = (i + v) / count;
           $("message").textContent =
-            "正在製作影片 " +
+            tr("正在製作影片 ") +
             (i + 1) +
             " / " +
             count +
@@ -520,7 +533,7 @@ $("save").onclick = async () => {
     if (url) URL.revokeObjectURL(url);
     url = URL.createObjectURL(blob);
     dialog(
-      "影片已完成",
+      tr("影片已完成"),
       $("size").value +
         "p　·　" +
         o.fps +
@@ -532,9 +545,33 @@ $("save").onclick = async () => {
     download();
   } catch (e) {
     if (abort.signal.aborted) $("modal").close();
-    else dialog("匯出失敗", e.message);
+    else dialog(tr("匯出失敗"), e.message);
   } finally {
     abort = null;
   }
 };
+let originalQuestion = true;
+$("question").addEventListener("input", () => {
+  originalQuestion = false;
+});
+function translateSamples() {
+  if (originalQuestion)
+    o.question = $("question").value = tr("猜猜是哪個迷因？");
+  all("#examples button").forEach((button, i) => {
+    button.title = tr(names[i]);
+    button.setAttribute("aria-label", button.title);
+  });
+}
+initLanguage(() => {
+  translateSamples();
+  if (defaultAnswer !== null) {
+    o.answer = $("answer").value = tr(names[defaultAnswer]);
+  }
+  refresh();
+  updateRatioLabel($("aspect").value, o.sx / o.sz);
+  document.querySelector("label[for=hold] output").value =
+    $("hold").value + tr(" 秒");
+  draw();
+});
+translateSamples();
 choose(0);

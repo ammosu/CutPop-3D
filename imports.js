@@ -1,3 +1,4 @@
+import { t as tr } from "./language.js";
 // Keep drops local: an OS path or remote URL is not permission to read a file.
 export function bindImports(input, upload, report, busy) {
   const hint = document.getElementById("dropHint");
@@ -84,13 +85,15 @@ export function bindImports(input, upload, report, busy) {
             atob(uri.slice(uri.indexOf(",") + 1)),
             (x) => x.charCodeAt(0),
           );
-          return upload([new File([bytes], "拖入圖片")]);
+          return upload([new File([bytes], tr("拖入圖片"))]);
         } catch {}
       }
       report(
         /^https?:/i.test(uri)
-          ? "只收到圖片網址。請複製圖片後按 Ctrl+V，或下載圖片再選檔。"
-          : "瀏覽器沒有收到可讀取的檔案。請按「改用選檔」，或複製圖片後按 Ctrl+V。",
+          ? tr("只收到圖片網址。請複製圖片後按 Ctrl+V，或下載圖片再選檔。")
+          : tr(
+              "瀏覽器沒有收到可讀取的檔案。請按「改用選檔」，或複製圖片後按 Ctrl+V。",
+            ),
       );
     },
     true,

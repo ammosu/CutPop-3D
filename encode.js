@@ -1,3 +1,4 @@
+import { t as tr } from "./language.js";
 import { Muxer, ArrayBufferTarget } from "mp4-muxer";
 import { softwareAAC } from "./software-aac.js";
 import { canvas, render } from "./scene.js";
@@ -81,7 +82,7 @@ export async function encode(o, width, progress, signal) {
     !(await VideoEncoder.isConfigSupported(vc)).supported
   )
     throw Error(
-      "此瀏覽器無法編碼 H.264，請改用電腦版 Chrome 或 Edge，或降低解析度。",
+      tr("此瀏覽器無法編碼 H.264，請改用電腦版 Chrome 或 Edge，或降低解析度。"),
     );
   let nativeAAC = false;
   if (audio && window.AudioEncoder && window.AudioData) {

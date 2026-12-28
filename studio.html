@@ -400,6 +400,62 @@
       pointer-events: none;
       white-space: nowrap;
     }
+
+    #language {
+      color: var(--purple);
+      background: #f3f0ff;
+      border-color: #ddd7fa;
+    }
+    #language:hover {
+      background: #e9e3ff;
+    }
+    html[lang="en"] .brand small {
+      letter-spacing: 0;
+    }
+    @media (max-width: 520px) {
+      header {
+        padding: 0 12px;
+        gap: 6px;
+      }
+      header .row {
+        gap: 5px;
+      }
+      header button {
+        padding: 7px;
+      }
+      header button svg {
+        display: none;
+      }
+      html[lang="en"] nav button {
+        font-size: 13px;
+      }
+      html[lang="en"] .inspection button,
+      html[lang="en"] .inspection select {
+        font-size: 12px;
+        padding: 6px 4px;
+      }
+    }
+    @media (max-width: 380px) {
+      header {
+        padding: 0 7px;
+      }
+      header button {
+        font-size: 12px;
+        padding: 7px 5px;
+      }
+      .brand {
+        font-size: 20px;
+      }
+      .brand svg {
+        width: 23px;
+      }
+      nav svg {
+        display: none;
+      }
+      .inspection {
+        flex-wrap: wrap;
+      }
+    }
   </style>
   <header>
     <div class="brand">
@@ -410,7 +466,8 @@
       >CutPop<small>3D 切圖猜謎工作室</small>
     </div>
     <div class="row">
-      <button id="reset" data-icon="reset">重設</button
+      <button id="language" type="button" lang="en">English</button
+      ><button id="reset" data-icon="reset">重設</button
       ><button id="help" data-icon="info">使用說明</button>
     </div>
   </header>
