@@ -1,0 +1,20 @@
+{
+  "name": "cutpop-studio",
+  "version": "2.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node verify.mjs && node test.cjs",
+    "soak": "node soak.cjs",
+    "matrix": "node matrix.cjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "mp4-muxer": "^5.2.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "three": "^0.188.0"
+  }
+}

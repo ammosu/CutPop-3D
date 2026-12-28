@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>CutPop · 3D 切圖猜謎工作室</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eef0fc;
+      color: #1b2043;
+      font:
+        15px "Segoe UI",
+        "Microsoft JhengHei",
+        sans-serif;
+      --purple: #593bf1;
+      --line: #dce0ef;
+    }
+    header,
+    nav,
+    .row,
+    .player,
+    button,
+    .between,
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    .between {
+      justify-content: space-between;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid var(--line);
+      height: 70px;
+      padding: 0 5vw;
+    }
+    .brand {
+      font: italic 1000 29px Arial;
+      letter-spacing: -1.5px;
+    }
+    .brand small {
+      font: 600 14px "Microsoft JhengHei";
+      letter-spacing: 1px;
+      padding-left: 12px;
+      border-left: 1px solid var(--line);
+      color: #606682;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--purple);
+      min-width: 0;
+    }
+    button,
+    select,
+    input[type="text"] {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 10px;
+      padding: 10px 13px;
+    }
+    button {
+      cursor: pointer;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      transition: background 0.16s;
+    }
+    button:hover {
+      background: #f2f0ff;
+      border-color: #a89ef8;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr minmax(395px, 450px);
+      gap: 5vw;
+      align-items: center;
+      margin: auto;
+      max-width: 1080px;
+      padding: 25px 36px;
+      min-height: calc(100svh - 70px);
+    }
+    section {
+      min-width: 0;
+    }
+    #screen {
+      display: block;
+      width: min(100%, max(293px, calc((100svh - 198px) * 0.5625)), 475px);
+      margin: auto;
+      border-radius: 20px;
+      box-shadow: 0 18px 36px -14px #26235470;
+    }
+    .player {
+      margin: 18px auto 0;
+      max-width: 415px;
+      background: white;
+      border-radius: 30px;
+      padding: 7px 12px 7px 7px;
+      font:
+        600 13px Consolas,
+        monospace;
+    }
+    .player button {
+      border: none;
+      padding: 7px;
+      border-radius: 50%;
+    }
+    #play {
+      background: #1b2043;
+      color: white;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+    input[type="range"] {
+      margin: 0;
+      flex: 1;
+      cursor: pointer;
+      width: 100%;
+      height: 22px;
+    }
+    article,
+    dialog {
+      background: white;
+      padding: 26px;
+      border: 1px solid #e1e3f2;
+      border-radius: 22px;
+      box-shadow: 0 8px 30px #3238650a;
+    }
+    nav {
+      border-bottom: 1px solid var(--line);
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+    nav button {
+      border: none;
+      border-radius: 0;
+      background: none;
+      padding: 0 4px 14px;
+      font-size: 16px;
+      border-bottom: 3px solid transparent;
+      gap: 7px;
+    }
+    nav button[aria-pressed="true"] {
+      color: var(--purple);
+      border-bottom-color: currentColor;
+    }
+    label,
+    .label {
+      display: block;
+      font-weight: 700;
+      margin: 18px 0 8px;
+      font-size: 14px;
+    }
+    input[type="text"],
+    select {
+      width: 100%;
+      height: 44px;
+    }
+    #drop {
+      border: 1.8px dashed #a9a2ed;
+      background: #f7f6ff;
+      border-radius: 14px;
+      padding: 14px;
+      gap: 15px;
+      cursor: pointer;
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      color: #5034de;
+      font-size: 16px;
+    }
+    #thumb {
+      width: 78px;
+      height: 78px;
+      border-radius: 10px;
+    }
+    small {
+      color: #6a718d;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+    #drop small {
+      display: block;
+      margin-top: 6px;
+    }
+    footer {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+    .primary {
+      background: var(--purple);
+      color: white;
+      border: 0;
+      padding: 14px 21px;
+      font-size: 16px;
+      flex: 1;
+    }
+    .primary:hover {
+      background: #4726d7;
+    }
+    footer select {
+      width: 43%;
+      height: 50px;
+      font-size: 14px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    output {
+      color: var(--purple);
+      font-weight: bold;
+    }
+    #examples button {
+      padding: 3px;
+      border-radius: 9px;
+    }
+    #examples canvas {
+      width: clamp(35px, 11vw, 48px);
+      border-radius: 6px;
+    }
+    #examples [aria-pressed="true"] {
+      border: 2px solid var(--purple);
+      padding: 2px;
+    }
+    dialog {
+      width: min(410px, 94%);
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #10153788;
+    }
+    progress {
+      width: 100%;
+      accent-color: var(--purple);
+    }
+    h2 {
+      margin-top: 0;
+    }
+    p {
+      line-height: 1.7;
+    }
+    :focus-visible {
+      outline: 3px solid #917aff;
+      outline-offset: 2px;
+    }
+    @media (max-width: 790px) {
+      main {
+        display: block;
+        padding: 18px 14px;
+        max-width: 500px;
+      }
+      #screen {
+        width: min(56vw, 260px);
+      }
+      article {
+        margin-top: 18px;
+        padding: 18px;
+      }
+      header button {
+        white-space: nowrap;
+        padding: 7px;
+        font-size: 13px;
+        gap: 4px;
+      }
+      .brand {
+        font-size: 23px;
+        gap: 5px;
+      }
+      .brand svg {
+        width: 29px;
+      }
+      .brand small {
+        display: none;
+      }
+      header {
+        height: 58px;
+      }
+      nav {
+        gap: 13px;
+      }
+      .primary {
+        padding: 14px 5px;
+      }
+      footer select {
+        padding: 8px;
+      }
+      .player {
+        margin-top: 10px;
+        gap: 6px;
+      }
+      #examples {
+        gap: 6px;
+      }
+      nav button {
+        font-size: 14px;
+        padding-inline: 2px;
+      }
+      #drop {
+        padding: 10px;
+        gap: 9px;
+      }
+      #thumb {
+        height: 66px;
+        width: 66px;
+      }
+    }
+    nav {
+      gap: 0;
+      justify-content: space-between;
+    }
+    nav button {
+      white-space: nowrap;
+    }
+    .inspection {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .inspection button,
+    .inspection select {
+      font-size: 13px;
+      padding: 6px 9px;
+      border: 0;
+      width: auto;
+      background: #ffffffb0;
+    }
+    .inspection button:hover {
+      color: var(--purple);
+      background: white;
+    }
+    #screen {
+      width: min(100%, max(275px, calc((100svh - 240px) * 0.5625)), 475px);
+    }
+    @media (max-width: 790px) {
+      #screen {
+        width: min(56vw, 260px);
+      }
+      nav button {
+        gap: 3px;
+      }
+      .inspection button,
+      .inspection select {
+        font-size: 12px;
+        padding: 6px;
+      }
+    }
+    @media (max-width: 370px) {
+      nav svg {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36">
+        <rect x="1" y="1" width="34" height="34" rx="10" fill="#593bf1" />
+        <path d="M8 10H21L12 26H8Z" fill="#fff" />
+        <path d="M25 10H28V26H16Z" fill="#ffd357" /></svg
+      >CutPop<small>3D 切圖猜謎工作室</small>
+    </div>
+    <div class="row">
+      <button id="reset" data-icon="reset">重設</button
+      ><button id="help" data-icon="info">使用說明</button>
+    </div>
+  </header>
+  <main>
+    <section>
+      <canvas
+        id="screen"
+        width="540"
+        height="960"
+        aria-label="直式影片預覽"
+      ></canvas>
+      <div class="player">
+        <button id="play" title="播放或暫停"></button><span id="now"></span
+        ><input
+          id="seek"
+          type="range"
+          min="0"
+          step=".001"
+          aria-label="預覽時間"
+        /><span id="total"></span><button id="mute" title="預覽靜音"></button
+        ><button id="full" data-icon="full" title="全螢幕"></button>
+      </div>
+      <div class="inspection">
+        <button id="prev" title="上一個落刀點">上一刀</button>
+        <button id="next" title="下一個落刀點">下一刀</button>
+        <select id="rate" aria-label="預覽速度">
+          <option value="1">原速預覽</option>
+          <option value="0.5">0.5× 慢放</option>
+          <option value="0.25">0.25× 慢放</option>
+        </select>
+        <button id="rewind">從頭看</button>
+      </div>
+    </section>
+    <article>
+      <nav>
+        <button data-icon="pic">圖文</button
+        ><button data-icon="cut">切割</button
+        ><button data-icon="camera">鏡頭</button
+        ><button data-icon="sound">音效</button>
+      </nav>
+      <form id="settings">
+        <div class="pane">
+          <button type="button" id="drop">
+            <canvas width="156" height="156" id="thumb"></canvas
+            ><span>上傳或拖曳圖片<small>JPG、PNG、WebP · 可多選</small></span>
+          </button>
+          <input
+            type="file"
+            hidden
+            multiple
+            id="file"
+            accept="image/png,image/jpeg,image/webp"
+          />
+          <div id="queue" hidden>
+            <label for="current">批次圖片 · 逐張設定答案和裁切</label>
+            <div class="row">
+              <select id="current"></select
+              ><button type="button" style="flex-shrink: 0" id="remove">
+                移除
+              </button>
+            </div>
+            <small>問題、切割與音效共用。重新選圖會替換整批。</small>
+          </div>
+          <div id="crop" hidden>
+            <label for="position">調整裁切位置</label
+            ><input type="range" min="0" max="100" id="position" />
+          </div>
+          <div class="label">試用範例</div>
+          <div id="examples" class="row"></div>
+          <label for="question">開場問題</label
+          ><input
+            type="text"
+            id="question"
+            maxlength="64"
+            value="Guess the meme by cuts!"
+          />
+          <label for="answer">揭曉答案</label
+          ><input type="text" id="answer" maxlength="48" value="墨鏡貓" />
+        </div>
+        <div class="pane" hidden>
+          <label for="theme">場景配色</label
+          ><select id="theme">
+            <option>楓木 · 松綠</option>
+            <option>胡桃木 · 霧黑</option>
+            <option>白橡木 · 灰藍</option>
+          </select>
+          <label for="grid">最終格數</label
+          ><select id="grid">
+            <option value="16">16 × 16　·　30 刀</option>
+            <option selected value="32">32 × 32　·　62 刀</option>
+            <option value="64">64 × 64　·　126 刀</option>
+          </select>
+          <label for="counter">計數器</label
+          ><select id="counter">
+            <option>刀數與像素</option>
+            <option>只顯示刀數</option>
+            <option>隱藏</option>
+          </select>
+          <label for="speed" class="between">切割速度<output></output></label
+          ><input
+            id="speed"
+            type="range"
+            min="50"
+            max="180"
+            value="100"
+            step="5"
+          />
+          <label for="hold" class="between">答案停留<output></output></label
+          ><input
+            id="hold"
+            type="range"
+            min="1"
+            max="6"
+            step=".5"
+            value="2.5"
+          />
+        </div>
+        <div class="pane" hidden>
+          <label for="quality">輸出動態畫質</label
+          ><select id="quality">
+            <option value="60">60 fps · 流暢</option>
+            <option value="30">30 fps · 快速</option>
+            <option value="film">60 fps · 動態模糊（較慢）</option></select
+          ><label
+            ><input type="checkbox" id="glide" checked /> 切割時緩慢環繞</label
+          ><label
+            ><input type="checkbox" id="macro" /> 第一刀特寫，切開後拉遠</label
+          ><label class="between" for="tilt">俯視傾角<output></output></label
+          ><input id="tilt" type="range" min="10" max="56" value="36" />
+          <label class="between" for="orbit">左右視角<output></output></label
+          ><input id="orbit" type="range" min="-25" max="25" value="12" />
+          <label class="between" for="height">方塊厚度<output></output></label
+          ><input id="height" type="range" min="25" max="75" value="52" />
+          <label class="between" for="spread">切開幅度<output></output></label
+          ><input id="spread" type="range" min="50" max="155" value="100" />
+        </div>
+        <div class="pane" hidden>
+          <label for="sound">切割音效</label
+          ><select id="sound">
+            <option>木砧板</option>
+            <option>彈跳木琴</option>
+            <option>無聲</option>
+          </select>
+          <label class="between" for="volume">輸出音量<output></output></label
+          ><input id="volume" type="range" min="0" max="100" value="65" />
+          <label
+            ><input type="checkbox" id="chime" checked />
+            揭曉時播放提示音</label
+          >
+          <button type="button" id="listen" data-icon="sound">試聽</button>
+          <p>
+            <small
+              >播放器的靜音鍵只控制預覽。要匯出無聲影片，請將音量調至 0。</small
+            >
+          </p>
+        </div>
+        <footer class="row">
+          <select id="size" aria-label="影片解析度">
+            <option value="720">720p · 9:16</option>
+            <option value="1080">1080p · 9:16</option>
+            <option value="360">360p · 9:16</option></select
+          ><button class="primary" type="button" id="save" data-icon="download">
+            匯出 MP4
+          </button>
+        </footer>
+      </form>
+    </article>
+  </main>
+  <dialog id="modal">
+    <h2 id="title"></h2>
+    <p id="message"></p>
+    <progress hidden max="1"></progress>
+    <div class="row">
+      <button id="close">關閉</button
+      ><button hidden class="primary" id="again">再次下載</button>
+    </div>
+  </dialog>
+  <script>
+    /*bundle*/
+  </script>
+</html>

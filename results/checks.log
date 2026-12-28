@@ -1,0 +1,37 @@
+
+> cutpop-studio@2.0.0 test
+> node verify.mjs && node test.cjs
+
+{
+  cases: 135,
+  frames: 49050,
+  tiles: 43610445,
+  maxEdge: 2.1734574755295384,
+  minWidth: 0.05087499999999978,
+  minClearance: 0.2527499999999989
+}
+影片已完成
+
+1080p　·　60 fps　·　51.1 MB
+
+關閉
+再次下載
+影片已完成
+
+360p　·　60 fps　·　9.1 MB
+
+關閉
+再次下載
+影片已完成
+
+720p　·　60 fps　·　23.3 MB
+
+關閉
+再次下載
+影片已完成
+
+360p　·　60 fps　·　12.6 MB
+
+關閉
+再次下載
+passed
